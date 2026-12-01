@@ -9,9 +9,9 @@ pip install -r requirements.txt
 ## Run
 Open lab09.ipynb, select the python environment, ensure you have installed all the librearies, and run all the cells from top to bottom. Sections are organized under the headers.
 
-## Hardware=
+## Hardware
 GPU: Tesla T4
-Total: Time: _ seconds
+Total: Time: 672.52 seconds
 
 ## Prediction (written before running piece 3)
 For each ablation: whether it hurts, roughly how much, what the Q-values will do, and why.
