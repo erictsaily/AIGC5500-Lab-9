@@ -21,7 +21,7 @@ Without a target network, I expect the average final return to decrease by aroun
 Without a replay buffer, I expect the average final return to decrease by around 20–40 points because consecutive transitions are correlated and previous experiences cannot be reused. I also expect the Q-values to be less stable.
 
 ## Decision rule (written before looking at the table)
-What I will count as a real difference between two configurations.
+I will consider a difference between two configurations real if their per-seed ranges do not overlap. If the they do, there is not enough evidence to establish a difference. Runs that never reach 150 are treated as infinity when comparing steps to 150.
 
 ## Results
 ### Checks
@@ -71,11 +71,60 @@ What I will count as a real difference between two configurations.
 
 ![Q-value measurements](results/q_values.png)
 
-Policy gradient: every seed, wall-clock time.
-Comparison: the full table, and which comparisons pass the decision rule.
+### Policy gradient
+| Configuration | Seed | Final return | Steps to 150 | Training seconds |
+|---|---:|---:|---:|---:|
+| REINFORCE | 0 | 187.5455 | 14500 | 8.5553 |
+| REINFORCE | 1 | 198.6000 | 12500 | 6.3441 |
+| REINFORCE | 2 | 163.4167 | 10000 | 12.5912 |
+| PPO | 0 | 167.5000 | 12000 | 16.1817 |
+| PPO | 1 | 193.5000 | 13000 | 14.0388 |
+| PPO | 2 | 131.6000 | 10000 | 14.0198 |
+
+Both REINFORCE and PPO reached 150 for all three seeds. REINFORCE achieved higher final returns for every seed and took less time to train. However, their final return and steps-to-150 ranges overlap, so there is not enough evidence to establish a difference in these measurements. Their training time ranges do not overlap, meaning REINFORCE was faster under the decision rule.
+
+### Comparison: the full table, and which comparisons pass the decision rule.
+## Comparison:
+| Configuration 1 | Configuration 2 | Final return | Steps to 150 | Training time |
+|---|---|---|---|---|
+| DQN | No target | DQN | DQN | No difference |
+| DQN | No replay | DQN | DQN | No replay |
+| DQN | Small replay | Small replay | No difference | Small replay |
+| DQN | REINFORCE | REINFORCE | No difference | REINFORCE |
+| DQN | PPO | PPO | No difference | PPO |
+| No target | No replay | No difference | No difference | No replay |
+| No target | Small replay | Small replay | No difference | Small replay |
+| No target | REINFORCE | REINFORCE | REINFORCE | REINFORCE |
+| No target | PPO | PPO | PPO | PPO |
+| No replay | Small replay | Small replay | No difference | No replay |
+| No replay | REINFORCE | REINFORCE | REINFORCE | No replay |
+| No replay | PPO | PPO | PPO | No replay |
+| Small replay | REINFORCE | No difference | No difference | REINFORCE |
+| Small replay | PPO | No difference | No difference | PPO |
+| REINFORCE | PPO | No difference | No difference | REINFORCE |
+
+Each cell shows the configuration that performed better according to the decision rule. "No difference" means the ranges overlap and there is insufficient evidence to establish a difference.
+
+**Final return:** Small replay, REINFORCE, and PPO performed better than standard DQN and both removal ablations. Standard DQN also performed better than both removal ablations. All other comparisons failed the decision rule.
+
+**Steps to 150:** Standard DQN, REINFORCE, and PPO performed better than no target and no replay. All other comparisons failed the decision rule.
+
+**Training time:** No replay was the fastest, followed by REINFORCE, PPO, and small replay. All training time comparisons passed the decision rule except standard DQN versus no target.
+
+![Learning curves of all agents](results/all_learning_curves.png)
 
 ## Conclusion
-Which agent for which job, from my own figures, with the measurements that argue against each choice, and what these measurements do and do not establish.
+I would choose DQN with a small replay buffer for value-based learning because it performed better than standard DQN and kept Q-values below 100. However, one seed never reached 150.
+
+I would choose REINFORCE for fast training because it achieved high final returns and trained faster than PPO. However, their final return ranges overlap.
+
+I would choose PPO when controlled policy updates are important. All three seeds reached 150, but it was slower than REINFORCE and did not show a clear performance improvement.
+
+Removing the target network or replay buffer reduced performance and caused Q-values to exceed 100, showing their importance in this experiment.
+
+These results show which agents performed better on CartPole under the same step budget. However, with only three seeds, one small task, small networks, and fixed hyperparameters, we cannot conclude that one agent is better for all reinforcement learning tasks.
 
 ## Known limitations
-Anything you are aware of that does not work, or that you would improve with more time.
+Standard DQN did not maintain high returns by the end of training, and both removal ablations failed to learn effectively. Removing replay also reduced the number of training updates, making it difficult to isolate the effects of replay.
+
+With more time, I would test more seeds, different replay buffer sizes, longer training budgets, and different hyperparameters. I would also test the agents on more complex environments to see whether the results generalize beyond CartPole.
